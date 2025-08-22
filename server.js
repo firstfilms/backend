@@ -15,7 +15,10 @@ const allowedOrigins = [
   'https://invoice-gen-aitik.vercel.app', // any other Vercel preview/custom domains
   'https://invoicegen-coral.vercel.app', // additional Vercel domain
   'https://invoice-gen-755r.vercel.app', // new Vercel deployment
-  'http://localhost:3000' // for local development
+  'http://localhost:3000', // for local development
+  // Railway domains (will be added after deployment)
+  /\.railway\.app$/, // allows any railway.app subdomain
+  /\.up\.railway\.app$/ // allows any up.railway.app subdomain
 ];
 
 // Middleware
@@ -24,7 +27,18 @@ app.use(cors({
   origin: function (origin, callback) {
     // Allow requests with no origin (like mobile apps, curl, etc.)
     if (!origin) return callback(null, true);
-    if (allowedOrigins.indexOf(origin) !== -1) {
+    
+    // Check if origin matches any allowed origin (string or regex)
+    const isAllowed = allowedOrigins.some(allowedOrigin => {
+      if (typeof allowedOrigin === 'string') {
+        return allowedOrigin === origin;
+      } else if (allowedOrigin instanceof RegExp) {
+        return allowedOrigin.test(origin);
+      }
+      return false;
+    });
+    
+    if (isAllowed) {
       return callback(null, true);
     } else {
       return callback(new Error('Not allowed by CORS'));
