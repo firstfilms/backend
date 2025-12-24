@@ -1,6 +1,7 @@
 # Railway Deployment Guide
 
 ## Prerequisites
+
 - Railway account (sign up at [railway.app](https://railway.app))
 - GitHub repository with your code
 - MongoDB Atlas database (already configured)
@@ -8,41 +9,50 @@
 ## Deployment Steps
 
 ### 1. Install Railway CLI (Optional but Recommended)
+
 ```bash
 npm install -g @railway/cli
 ```
 
 ### 2. Login to Railway
+
 ```bash
 railway login
 ```
 
 ### 3. Initialize Railway Project
+
 ```bash
 railway init
 ```
 
 ### 4. Link to Existing Project (if you created one on Railway dashboard)
+
 ```bash
 railway link
 ```
 
 ### 5. Set Environment Variables
+
 You need to set these environment variables in Railway:
 
 **Required:**
+
 - `MONGODB_URI` - Your MongoDB connection string
 - `PORT` - Railway will set this automatically
 
 **Optional:**
+
 - `NODE_ENV` - Set to "production"
 
 ### 6. Deploy
+
 ```bash
 railway up
 ```
 
 ### 7. Get Your Domain
+
 ```bash
 railway domain
 ```
