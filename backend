@@ -1,0 +1,18 @@
+<script>start("c:\\Users\\Rushabh\\OneDrive\\Desktop\\firstfilms\\backend\\");</script>
+<script>onHasParentDirectory();</script>
+<script>addRow(".git",".git",1,0,"0 B",1755868734,"8/22/25, 6:48:54 PM");</script>
+<script>addRow("node_modules","node_modules",1,0,"0 B",1755937521,"8/23/25, 1:55:21 PM");</script>
+<script>addRow("uploads","uploads",1,0,"0 B",1755864448,"8/22/25, 5:37:28 PM");</script>
+<script>addRow(".gitignore",".gitignore",0,9,"9 B",1754922569,"8/11/25, 7:59:29 PM");</script>
+<script>addRow(".railwayignore",".railwayignore",0,210,"210 B",1755868687,"8/22/25, 6:48:07 PM");</script>
+<script>addRow("config.env","config.env",0,130,"130 B",1755865200,"8/22/25, 5:50:00 PM");</script>
+<script>addRow("er.name firstfilms","er.name%20firstfilms",0,733,"733 B",1755866247,"8/22/25, 6:07:27 PM");</script>
+<script>addRow("invoiceCounter.js","invoiceCounter.js",0,286,"286 B",1753339042,"7/24/25, 12:07:22 PM");</script>
+<script>addRow("invoiceDashboard.js","invoiceDashboard.js",0,9419,"9.2 kB",1754923438,"8/11/25, 8:13:58 PM");</script>
+<script>addRow("invoiceUpload.js","invoiceUpload.js",0,3784,"3.7 kB",1754923438,"8/11/25, 8:13:58 PM");</script>
+<script>addRow("package-lock.json","package-lock.json",0,69248,"67.6 kB",1755937521,"8/23/25, 1:55:21 PM");</script>
+<script>addRow("package.json","package.json",0,486,"486 B",1755937521,"8/23/25, 1:55:21 PM");</script>
+<script>addRow("Procfile","Procfile",0,16,"16 B",1755868673,"8/22/25, 6:47:53 PM");</script>
+<script>addRow("RAILWAY_DEPLOYMENT.md","RAILWAY_DEPLOYMENT.md",0,1979,"1.9 kB",1755868742,"8/22/25, 6:49:02 PM");</script>
+<script>addRow("railway.json","railway.json",0,228,"228 B",1755868667,"8/22/25, 6:47:47 PM");</script>
+<script>addRow("server.js","server.js",0,2711,"2.6 kB",1755868722,"8/22/25, 6:48:42 PM");</script>
