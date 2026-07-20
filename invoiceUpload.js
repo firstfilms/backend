@@ -30,9 +30,12 @@ const upload = multer({ storage });
 const router = express.Router();
 
 // POST /api/invoice-upload
-// Expects: multipart/form-data with 'excel' (file) and 'invoiceData' (JSON string or array)
+// Expects: multipart/form-data with 'invoiceData' (JSON string or array); 'excel' file is optional
 router.post('/invoice-upload', upload.single('excel'), async (req, res) => {
   try {
+    if (!req.body.invoiceData) {
+      return res.status(400).json({ success: false, error: 'invoiceData is required' });
+    }
     let invoiceData = JSON.parse(req.body.invoiceData);
     if (!Array.isArray(invoiceData)) invoiceData = [invoiceData];
     const savedInvoices = [];
@@ -42,16 +45,18 @@ router.post('/invoice-upload', upload.single('excel'), async (req, res) => {
         // Extract invoice number from Excel - ONLY use "In_no" column
         let excelInvoiceNo = "";
         
-        // ONLY look for "In_no" field, nothing else
-        if (data["In_no"]) {
-          excelInvoiceNo = data["In_no"];
+        if (data["In_no"] != null && data["In_no"] !== '') {
+          excelInvoiceNo = String(data["In_no"]).trim();
           console.log('Backend: Found Excel "In_no":', excelInvoiceNo);
-        } else if (data["In_no "]) {
-          excelInvoiceNo = data["In_no "];
+        } else if (data["In_no "] != null && data["In_no "] !== '') {
+          excelInvoiceNo = String(data["In_no "]).trim();
           console.log('Backend: Found Excel "In_no " (with space):', excelInvoiceNo);
-        } else if (data["In_no  "]) {
-          excelInvoiceNo = data["In_no  "];
+        } else if (data["In_no  "] != null && data["In_no  "] !== '') {
+          excelInvoiceNo = String(data["In_no  "]).trim();
           console.log('Backend: Found Excel "In_no  " (with double space):', excelInvoiceNo);
+        } else if (data.invoiceNo != null && data.invoiceNo !== '') {
+          excelInvoiceNo = String(data.invoiceNo).trim();
+          console.log('Backend: Found invoiceNo fallback:', excelInvoiceNo);
         } else {
           console.warn('Backend: Excel "In_no" field NOT FOUND in data. Available columns:', Object.keys(data));
           console.log('Backend: Row data:', data);
@@ -59,15 +64,16 @@ router.post('/invoice-upload', upload.single('excel'), async (req, res) => {
         
         if (!excelInvoiceNo) {
           console.error('Backend: No Excel "In_no" found - cannot create invoice');
-          return; // Skip this invoice if no "In_no" found
+          failedInvoices.push({ index: idx, error: 'Missing In_no', data });
+          continue;
         }
         
-        // Create new invoice with ONLY Excel "In_no" data
+        // Create new invoice with Excel "In_no" stored as string
         const newInvoice = new Invoice({
           data: { 
             ...data, 
-            "In_no": excelInvoiceNo, // Store Excel "In_no" as the primary field
-            invoiceNo: excelInvoiceNo // Also store in invoiceNo for compatibility
+            "In_no": excelInvoiceNo,
+            invoiceNo: excelInvoiceNo
           },
           createdAt: new Date()
         });
@@ -86,8 +92,10 @@ router.post('/invoice-upload', upload.single('excel'), async (req, res) => {
     res.json({
       success: true,
       message: `Successfully processed ${savedInvoices.length} invoices`,
-      invoiceNumbers: responseInvoiceNumbers, // Excel numbers only
-      totalInvoices: savedInvoices.length
+      invoiceNumbers: responseInvoiceNumbers,
+      totalInvoices: savedInvoices.length,
+      failedCount: failedInvoices.length,
+      failedInvoices: failedInvoices.length ? failedInvoices : undefined
     });
   } catch (err) {
     console.error('Invoice upload error:', err);

@@ -24,29 +24,23 @@ router.get('/invoices', async (req, res) => {
       invoiceNoValue: inv.invoiceNo
     })));
     
-    // ONLY send Excel data, NEVER send backend invoice numbers
+    // Return Excel data as stored — do not strip invoice number fields
     const cleanInvoices = invoices.map(invoice => {
-      // Remove any backend-generated invoice numbers completely
-      const cleanData = { ...invoice.data };
-      
-      // Ensure we only use Excel "In_no" and remove any backend invoice numbers
-      if (cleanData.invoiceNo && cleanData.invoiceNo.toString().startsWith('INV')) {
-        console.warn('REMOVING BACKEND INVOICE NUMBER:', cleanData.invoiceNo);
-        delete cleanData.invoiceNo;
+      const cleanData = { ...(invoice.data || {}) };
+
+      // Normalize numeric In_no from Excel to string for consistent UI display
+      if (cleanData["In_no"] != null && cleanData["In_no"] !== '') {
+        cleanData["In_no"] = String(cleanData["In_no"]).trim();
       }
-      
-      // Also check and remove any other fields that might contain backend invoice numbers
-      for (const [key, value] of Object.entries(cleanData)) {
-        if (value && typeof value === 'string' && value.toString().startsWith('INV')) {
-          console.warn('REMOVING BACKEND INVOICE NUMBER FROM FIELD:', key, 'VALUE:', value);
-          delete cleanData[key];
-        }
+      if (cleanData.invoiceNo != null && cleanData.invoiceNo !== '') {
+        cleanData.invoiceNo = String(cleanData.invoiceNo).trim();
+      } else if (cleanData["In_no"]) {
+        cleanData.invoiceNo = cleanData["In_no"];
       }
-      
+
       return {
-        _id: invoice._id, // Keep _id only for frontend operations (edit/delete)
-        data: cleanData, // Only Excel data with "In_no" as invoiceNo
-        // REMOVE invoiceNo field completely - only use Excel data.invoiceNo
+        _id: invoice._id,
+        data: cleanData,
         createdAt: invoice.createdAt
       };
     });
@@ -54,9 +48,11 @@ router.get('/invoices', async (req, res) => {
     // DEBUG: Log what's being sent to frontend
     console.log('DEBUG: Clean invoices being sent:', cleanInvoices.map(inv => ({
       _id: inv._id,
-      dataInvoiceNo: inv.data?.invoiceNo, // This should be Excel "In_no"
+      dataInvoiceNo: inv.data?.invoiceNo,
       hasData: !!inv.data,
-      excelInNo: inv.data?.["In_no"] // Check if Excel "In_no" exists
+      excelInNo: inv.data?.["In_no"],
+      invoiceDate: inv.data?.invoiceDate,
+      createdAt: inv.createdAt
     })));
     
     res.json(cleanInvoices);
@@ -84,26 +80,19 @@ router.get('/invoices/:id', async (req, res) => {
     const cleanInvoice = {
       _id: invoice._id, // Keep _id only for frontend operations
       data: (() => {
-        // Remove any backend-generated invoice numbers completely
-        const cleanData = { ...invoice.data };
-        
-        // Ensure we only use Excel "In_no" and remove any backend invoice numbers
-        if (cleanData.invoiceNo && cleanData.invoiceNo.toString().startsWith('INV')) {
-          console.warn('REMOVING BACKEND INVOICE NUMBER:', cleanData.invoiceNo);
-          delete cleanData.invoiceNo;
+        const cleanData = { ...(invoice.data || {}) };
+
+        if (cleanData["In_no"] != null && cleanData["In_no"] !== '') {
+          cleanData["In_no"] = String(cleanData["In_no"]).trim();
         }
-        
-        // Also check and remove any other fields that might contain backend invoice numbers
-        for (const [key, value] of Object.entries(cleanData)) {
-          if (value && typeof value === 'string' && value.toString().startsWith('INV')) {
-            console.warn('REMOVING BACKEND INVOICE NUMBER FROM FIELD:', key, 'VALUE:', value);
-            delete cleanData[key];
-          }
+        if (cleanData.invoiceNo != null && cleanData.invoiceNo !== '') {
+          cleanData.invoiceNo = String(cleanData.invoiceNo).trim();
+        } else if (cleanData["In_no"]) {
+          cleanData.invoiceNo = cleanData["In_no"];
         }
-        
+
         return cleanData;
       })(),
-      // REMOVE invoiceNo field completely - only use Excel data.invoiceNo
       createdAt: invoice.createdAt
     };
     
@@ -135,26 +124,19 @@ router.put('/invoices/:id', async (req, res) => {
     const cleanInvoice = {
       _id: updated._id, // Keep _id only for frontend operations
       data: (() => {
-        // Remove any backend-generated invoice numbers completely
-        const cleanData = { ...updated.data };
-        
-        // Ensure we only use Excel "In_no" and remove any backend invoice numbers
-        if (cleanData.invoiceNo && cleanData.invoiceNo.toString().startsWith('INV')) {
-          console.warn('REMOVING BACKEND INVOICE NUMBER:', cleanData.invoiceNo);
-          delete cleanData.invoiceNo;
+        const cleanData = { ...(updated.data || {}) };
+
+        if (cleanData["In_no"] != null && cleanData["In_no"] !== '') {
+          cleanData["In_no"] = String(cleanData["In_no"]).trim();
         }
-        
-        // Also check and remove any other fields that might contain backend invoice numbers
-        for (const [key, value] of Object.entries(cleanData)) {
-          if (value && typeof value === 'string' && value.toString().startsWith('INV')) {
-            console.warn('REMOVING BACKEND INVOICE NUMBER FROM FIELD:', key, 'VALUE:', value);
-            delete cleanData[key];
-          }
+        if (cleanData.invoiceNo != null && cleanData.invoiceNo !== '') {
+          cleanData.invoiceNo = String(cleanData.invoiceNo).trim();
+        } else if (cleanData["In_no"]) {
+          cleanData.invoiceNo = cleanData["In_no"];
         }
-        
+
         return cleanData;
       })(),
-      // REMOVE invoiceNo field completely - only use Excel data.invoiceNo
       createdAt: updated.createdAt
     };
     
