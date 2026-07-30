@@ -67,8 +67,8 @@ router.post('/invoice-upload', upload.single('excel'), async (req, res) => {
           failedInvoices.push({ index: idx, error: 'Missing In_no', data });
           continue;
         }
-        
-        // Create new invoice with Excel "In_no" stored as string
+
+        // Store invoice number exactly as provided (supports formats like 2026-27/03)
         const newInvoice = new Invoice({
           data: { 
             ...data, 
